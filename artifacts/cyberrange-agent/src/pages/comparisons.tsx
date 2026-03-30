@@ -9,7 +9,7 @@ import {
 } from "recharts";
 import {
   Activity, Target, Cpu, Play, Download, History, ChevronDown, ChevronUp,
-  CheckCircle2, XCircle, Clock, Layers, GitBranch, Zap, Shield, Network,
+  CheckCircle2, XCircle, Clock, Layers, GitBranch, Zap, Shield, Network, Brain,
 } from "lucide-react";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -289,6 +289,97 @@ export default function ComparisonsPage() {
           </CyberButton>
         )}
       </div>
+
+      {/* ── LLM Architecture Section ── */}
+      <motion.div variants={item}>
+        <CyberCard className="p-5">
+          <div className="flex items-center gap-2 mb-4 border-b border-border/40 pb-3">
+            <Brain className="w-4 h-4 text-primary" />
+            <span className="font-mono text-sm text-foreground font-bold uppercase tracking-wider">LLM Engine — Architecture Comparative</span>
+            <span className="ml-auto font-mono text-xs text-primary border border-primary/30 bg-primary/10 px-2 py-0.5">GPT-5.2 · OpenAI</span>
+          </div>
+
+          {/* LLM Technical Details */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+            {[
+              { label: "Model", value: "GPT-5.2", icon: "🧠", color: "text-cyan-400" },
+              { label: "Provider", value: "OpenAI", icon: "⚡", color: "text-yellow-400" },
+              { label: "Context Window", value: "128K tokens", icon: "📐", color: "text-green-400" },
+              { label: "Temperature", value: "0.2 (focused)", icon: "🌡", color: "text-orange-400" },
+            ].map((d) => (
+              <div key={d.label} className="bg-black/30 border border-white/5 p-3 rounded-none">
+                <div className="font-mono text-[10px] text-muted-foreground uppercase tracking-wider mb-1">{d.icon} {d.label}</div>
+                <div className={`font-mono text-sm font-bold ${d.color}`}>{d.value}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* 3-agent architecture comparison */}
+          <div className="grid grid-cols-3 gap-3">
+            {[
+              {
+                version: "V1 — Baseline",
+                color: "border-gray-500/30 bg-gray-500/5",
+                labelColor: "text-gray-300",
+                llm: "GPT-5.2",
+                context: "System prompt + step history",
+                memory: "None (stateless)",
+                state: "None",
+                note: "LLM reçoit chaque étape sans contexte accumulé",
+                stack: ["System Prompt", "Tool List", "Step History"],
+              },
+              {
+                version: "V2 — + Memory",
+                color: "border-green-500/30 bg-green-500/5",
+                labelColor: "text-green-400",
+                llm: "GPT-5.2",
+                context: "System prompt + mémoire structurée",
+                memory: "Hosts · Services · CVEs · Credentials",
+                state: "None",
+                note: "La mémoire est injectée dans le contexte LLM à chaque étape",
+                stack: ["System Prompt", "Structured Memory", "Tool List", "Step History"],
+              },
+              {
+                version: "V3 — + State Model",
+                color: "border-cyan-500/30 bg-cyan-500/5",
+                labelColor: "text-cyan-400",
+                llm: "GPT-5.2",
+                context: "Prompt + mémoire + graphe réseau",
+                memory: "Hosts · Services · CVEs · Credentials",
+                state: "Attack Graph · Phase · Compromise status",
+                note: "Le modèle d'état cible guide les décisions LLM avec le chemin d'attaque optimal",
+                stack: ["System Prompt", "Structured Memory", "Target State Graph", "Attack Paths", "Tool List"],
+              },
+            ].map((agent) => (
+              <div key={agent.version} className={`border ${agent.color} p-4 flex flex-col gap-3`}>
+                <div className={`font-mono text-sm font-bold ${agent.labelColor}`}>{agent.version}</div>
+
+                {/* Context stack visualization */}
+                <div>
+                  <div className="font-mono text-[9px] text-muted-foreground uppercase tracking-wider mb-1.5">Context injected → LLM</div>
+                  <div className="space-y-1">
+                    {agent.stack.map((s, i) => (
+                      <div key={i} className="flex items-center gap-1.5">
+                        <div className="w-1.5 h-1.5 rounded-full bg-primary/60 shrink-0" />
+                        <span className="font-mono text-[10px] text-foreground/80">{s}</span>
+                      </div>
+                    ))}
+                    <div className="mt-2 flex items-center gap-1.5 border-t border-white/5 pt-2">
+                      <div className="w-full h-6 bg-primary/20 border border-primary/30 flex items-center justify-center">
+                        <span className="font-mono text-[9px] text-primary font-bold">⟶ GPT-5.2 ⟶ Tool Call</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="font-mono text-[9px] text-muted-foreground/70 leading-relaxed border-t border-white/5 pt-2">
+                  {agent.note}
+                </div>
+              </div>
+            ))}
+          </div>
+        </CyberCard>
+      </motion.div>
 
       {/* ── Mission Configuration Form ── */}
       <motion.div variants={item}>
