@@ -1,0 +1,18 @@
+packages:
+  "recharts": "For rendering beautiful comparison bar charts and data visualizations"
+  "framer-motion": "For page transitions, staggered card entrances, and smooth cyber-themed animations"
+  "clsx": "For conditional class name merging"
+  "tailwind-merge": "For safely merging tailwind classes in custom components"
+  "lucide-react": "For cyber/tech themed icons across the UI"
+  "date-fns": "For formatting timestamps"
+  "@hookform/resolvers": "For Zod form validation in the new session form"
+  "react-hook-form": "For form state management"
+
+images:
+  - path: "artifacts/cyberrange-agent/public/images/cyber-bg.png"
+    description: "Dark, moody cyberpunk background with faint grid lines, subtle glowing neon cyan and emerald green nodes, and dark vignetting. Minimalist and technical."
+    aspect_ratio: "16:9"
+
+notes:
+  - Using generated hooks from @workspace/api-client-react as per implementation notes.
+  - Relying on native HTML/Tailwind for math formulas to ensure perfect theme integration (no latex dependency needed).

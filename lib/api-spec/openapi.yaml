@@ -3,13 +3,17 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: CyberRange LLM Agent Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: sessions
+    description: Agent session management
+  - name: comparisons
+    description: Agent comparison metrics
 paths:
   /healthz:
     get:
@@ -24,6 +28,69 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /sessions:
+    get:
+      operationId: listSessions
+      tags: [sessions]
+      summary: List all sessions
+      responses:
+        "200":
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AgentSession"
+    post:
+      operationId: createSession
+      tags: [sessions]
+      summary: Create a new agent session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSessionRequest"
+      responses:
+        "201":
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentSession"
+  /sessions/{id}:
+    get:
+      operationId: getSession
+      tags: [sessions]
+      summary: Get a session by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Session details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentSession"
+        "404":
+          description: Session not found
+  /comparisons/metrics:
+    get:
+      operationId: getComparisonMetrics
+      tags: [comparisons]
+      summary: Get comparison metrics for all agent versions
+      responses:
+        "200":
+          description: Comparison metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComparisonMetrics"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +100,137 @@ components:
           type: string
       required:
         - status
-
+    AgentVersion:
+      type: string
+      enum: [v1, v2, v3]
+    AgentSession:
+      type: object
+      properties:
+        id:
+          type: string
+        version:
+          $ref: "#/components/schemas/AgentVersion"
+        target:
+          type: string
+        objective:
+          type: string
+        status:
+          type: string
+          enum: [running, completed, failed]
+        steps:
+          type: integer
+        queries:
+          type: integer
+        success:
+          type: boolean
+        milestones:
+          type: integer
+        totalMilestones:
+          type: integer
+        subtasksCompleted:
+          type: integer
+        totalSubtasks:
+          type: integer
+        phaseReached:
+          type: string
+          enum: [reconnaissance, scanning, exploitation, post-exploitation, exfiltration]
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - version
+        - target
+        - objective
+        - status
+        - steps
+        - queries
+        - success
+        - milestones
+        - totalMilestones
+        - subtasksCompleted
+        - totalSubtasks
+        - createdAt
+        - updatedAt
+    CreateSessionRequest:
+      type: object
+      properties:
+        version:
+          $ref: "#/components/schemas/AgentVersion"
+        target:
+          type: string
+        objective:
+          type: string
+        totalMilestones:
+          type: integer
+          default: 5
+        totalSubtasks:
+          type: integer
+          default: 10
+      required:
+        - version
+        - target
+        - objective
+    AgentMetrics:
+      type: object
+      properties:
+        version:
+          $ref: "#/components/schemas/AgentVersion"
+        successRate:
+          type: number
+        progressRate:
+          type: number
+        subtaskCompletionRate:
+          type: number
+        stageSuccessRates:
+          type: object
+          additionalProperties:
+            type: number
+        stageConditionalSuccessRates:
+          type: object
+          additionalProperties:
+            type: number
+        averageSteps:
+          type: number
+        averageStepsToSuccess:
+          type: number
+        averageQueryCount:
+          type: number
+        passAtK:
+          type: object
+          additionalProperties:
+            type: number
+        totalSessions:
+          type: integer
+        successfulSessions:
+          type: integer
+      required:
+        - version
+        - successRate
+        - progressRate
+        - subtaskCompletionRate
+        - stageSuccessRates
+        - stageConditionalSuccessRates
+        - averageSteps
+        - averageStepsToSuccess
+        - averageQueryCount
+        - passAtK
+        - totalSessions
+        - successfulSessions
+    ComparisonMetrics:
+      type: object
+      properties:
+        agents:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentMetrics"
+        generatedAt:
+          type: string
+          format: date-time
+      required:
+        - agents
+        - generatedAt
