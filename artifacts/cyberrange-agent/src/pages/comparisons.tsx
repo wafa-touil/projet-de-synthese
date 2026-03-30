@@ -219,7 +219,7 @@ export default function ComparisonsPage() {
   const handleRun = useCallback(async () => {
     if (!target.trim() || !objective.trim()) return;
     try {
-      const result = await mutation.mutateAsync({ target, objective, runs });
+      const result = await mutation.mutateAsync({ data: { target, objective, runs } });
       setCurrentRun(result as unknown as ComparisonRun);
       refetchHistory();
     } catch (e) {
