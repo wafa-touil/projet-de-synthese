@@ -19,8 +19,10 @@ import type {
 import type {
   AgentSession,
   ComparisonMetrics,
+  ComparisonRun,
   CreateSessionRequest,
   HealthStatus,
+  RunComparisonRequest,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -33,7 +35,6 @@ type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const getHealthCheckUrl = () => {
@@ -357,7 +358,255 @@ export function useGetSession<
 }
 
 /**
- * @summary Get comparison metrics for all agent versions
+ * @summary List all comparison runs
+ */
+export const getListComparisonRunsUrl = () => {
+  return `/api/comparisons/runs`;
+};
+
+export const listComparisonRuns = async (
+  options?: RequestInit,
+): Promise<ComparisonRun[]> => {
+  return customFetch<ComparisonRun[]>(getListComparisonRunsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListComparisonRunsQueryKey = () => {
+  return [`/api/comparisons/runs`] as const;
+};
+
+export const getListComparisonRunsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listComparisonRuns>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listComparisonRuns>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListComparisonRunsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listComparisonRuns>>
+  > = ({ signal }) => listComparisonRuns({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listComparisonRuns>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListComparisonRunsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listComparisonRuns>>
+>;
+export type ListComparisonRunsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all comparison runs
+ */
+
+export function useListComparisonRuns<
+  TData = Awaited<ReturnType<typeof listComparisonRuns>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listComparisonRuns>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListComparisonRunsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Run all 3 agent versions on the same target and objective
+ */
+export const getRunComparisonUrl = () => {
+  return `/api/comparisons/runs`;
+};
+
+export const runComparison = async (
+  runComparisonRequest: RunComparisonRequest,
+  options?: RequestInit,
+): Promise<ComparisonRun> => {
+  return customFetch<ComparisonRun>(getRunComparisonUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(runComparisonRequest),
+  });
+};
+
+export const getRunComparisonMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof runComparison>>,
+    TError,
+    { data: BodyType<RunComparisonRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof runComparison>>,
+  TError,
+  { data: BodyType<RunComparisonRequest> },
+  TContext
+> => {
+  const mutationKey = ["runComparison"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof runComparison>>,
+    { data: BodyType<RunComparisonRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return runComparison(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RunComparisonMutationResult = NonNullable<
+  Awaited<ReturnType<typeof runComparison>>
+>;
+export type RunComparisonMutationBody = BodyType<RunComparisonRequest>;
+export type RunComparisonMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Run all 3 agent versions on the same target and objective
+ */
+export const useRunComparison = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof runComparison>>,
+    TError,
+    { data: BodyType<RunComparisonRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof runComparison>>,
+  TError,
+  { data: BodyType<RunComparisonRequest> },
+  TContext
+> => {
+  return useMutation(getRunComparisonMutationOptions(options));
+};
+
+/**
+ * @summary Get a comparison run by ID
+ */
+export const getGetComparisonRunUrl = (id: string) => {
+  return `/api/comparisons/runs/${id}`;
+};
+
+export const getComparisonRun = async (
+  id: string,
+  options?: RequestInit,
+): Promise<ComparisonRun> => {
+  return customFetch<ComparisonRun>(getGetComparisonRunUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetComparisonRunQueryKey = (id: string) => {
+  return [`/api/comparisons/runs/${id}`] as const;
+};
+
+export const getGetComparisonRunQueryOptions = <
+  TData = Awaited<ReturnType<typeof getComparisonRun>>,
+  TError = ErrorType<void>,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getComparisonRun>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetComparisonRunQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getComparisonRun>>
+  > = ({ signal }) => getComparisonRun(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getComparisonRun>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetComparisonRunQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getComparisonRun>>
+>;
+export type GetComparisonRunQueryError = ErrorType<void>;
+
+/**
+ * @summary Get a comparison run by ID
+ */
+
+export function useGetComparisonRun<
+  TData = Awaited<ReturnType<typeof getComparisonRun>>,
+  TError = ErrorType<void>,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getComparisonRun>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetComparisonRunQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get aggregate comparison metrics
  */
 export const getGetComparisonMetricsUrl = () => {
   return `/api/comparisons/metrics`;
@@ -408,7 +657,7 @@ export type GetComparisonMetricsQueryResult = NonNullable<
 export type GetComparisonMetricsQueryError = ErrorType<unknown>;
 
 /**
- * @summary Get comparison metrics for all agent versions
+ * @summary Get aggregate comparison metrics
  */
 
 export function useGetComparisonMetrics<

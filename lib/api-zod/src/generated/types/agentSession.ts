@@ -5,7 +5,6 @@
  * CyberRange LLM Agent Platform API
  * OpenAPI spec version: 0.1.0
  */
-import type { AgentSessionPhaseReached } from "./agentSessionPhaseReached";
 import type { AgentSessionStatus } from "./agentSessionStatus";
 import type { AgentVersion } from "./agentVersion";
 
@@ -22,7 +21,7 @@ export interface AgentSession {
   totalMilestones: number;
   subtasksCompleted: number;
   totalSubtasks: number;
-  phaseReached?: AgentSessionPhaseReached;
+  phaseReached?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }

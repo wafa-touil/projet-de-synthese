@@ -26,18 +26,6 @@ export const AgentSessionStatus = {
   failed: "failed",
 } as const;
 
-export type AgentSessionPhaseReached =
-  | (typeof AgentSessionPhaseReached)[keyof typeof AgentSessionPhaseReached]
-  | null;
-
-export const AgentSessionPhaseReached = {
-  reconnaissance: "reconnaissance",
-  scanning: "scanning",
-  exploitation: "exploitation",
-  "post-exploitation": "post-exploitation",
-  exfiltration: "exfiltration",
-} as const;
-
 export interface AgentSession {
   id: string;
   version: AgentVersion;
@@ -51,7 +39,7 @@ export interface AgentSession {
   totalMilestones: number;
   subtasksCompleted: number;
   totalSubtasks: number;
-  phaseReached?: AgentSessionPhaseReached;
+  phaseReached?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -62,6 +50,53 @@ export interface CreateSessionRequest {
   objective: string;
   totalMilestones?: number;
   totalSubtasks?: number;
+}
+
+export interface RunComparisonRequest {
+  target: string;
+  objective: string;
+  runs?: number;
+}
+
+export interface StepTrace {
+  step: number;
+  tool: string;
+  phase: string;
+  result: string;
+}
+
+export type AgentRunResultStageSuccessRates = { [key: string]: number };
+
+export type AgentRunResultStageConditionalSuccessRates = {
+  [key: string]: number;
+};
+
+export type AgentRunResultPassAtK = { [key: string]: number };
+
+export interface AgentRunResult {
+  version: AgentVersion;
+  versionLabel: string;
+  successRate: number;
+  progressRate: number;
+  subtaskCompletionRate: number;
+  averageSteps: number;
+  averageStepsToSuccess: number;
+  averageQueryCount: number;
+  stageSuccessRates: AgentRunResultStageSuccessRates;
+  stageConditionalSuccessRates: AgentRunResultStageConditionalSuccessRates;
+  passAtK: AgentRunResultPassAtK;
+  totalRuns: number;
+  successfulRuns: number;
+  stepTrace: StepTrace[];
+}
+
+export interface ComparisonRun {
+  id: string;
+  target: string;
+  objective: string;
+  runs: number;
+  agents: AgentRunResult[];
+  createdAt: string;
 }
 
 export type AgentMetricsStageSuccessRates = { [key: string]: number };

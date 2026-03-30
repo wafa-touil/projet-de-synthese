@@ -8,7 +8,6 @@
 import * as zod from "zod";
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -31,15 +30,7 @@ export const ListSessionsResponseItem = zod.object({
   totalMilestones: zod.number(),
   subtasksCompleted: zod.number(),
   totalSubtasks: zod.number(),
-  phaseReached: zod
-    .enum([
-      "reconnaissance",
-      "scanning",
-      "exploitation",
-      "post-exploitation",
-      "exfiltration",
-    ])
-    .nullish(),
+  phaseReached: zod.string().nullish(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -81,21 +72,136 @@ export const GetSessionResponse = zod.object({
   totalMilestones: zod.number(),
   subtasksCompleted: zod.number(),
   totalSubtasks: zod.number(),
-  phaseReached: zod
-    .enum([
-      "reconnaissance",
-      "scanning",
-      "exploitation",
-      "post-exploitation",
-      "exfiltration",
-    ])
-    .nullish(),
+  phaseReached: zod.string().nullish(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
 
 /**
- * @summary Get comparison metrics for all agent versions
+ * @summary List all comparison runs
+ */
+export const ListComparisonRunsResponseItem = zod.object({
+  id: zod.string(),
+  target: zod.string(),
+  objective: zod.string(),
+  runs: zod.number(),
+  agents: zod.array(
+    zod.object({
+      version: zod.enum(["v1", "v2", "v3"]),
+      versionLabel: zod.string(),
+      successRate: zod.number(),
+      progressRate: zod.number(),
+      subtaskCompletionRate: zod.number(),
+      averageSteps: zod.number(),
+      averageStepsToSuccess: zod.number(),
+      averageQueryCount: zod.number(),
+      stageSuccessRates: zod.record(zod.string(), zod.number()),
+      stageConditionalSuccessRates: zod.record(zod.string(), zod.number()),
+      passAtK: zod.record(zod.string(), zod.number()),
+      totalRuns: zod.number(),
+      successfulRuns: zod.number(),
+      stepTrace: zod.array(
+        zod.object({
+          step: zod.number(),
+          tool: zod.string(),
+          phase: zod.string(),
+          result: zod.string(),
+        }),
+      ),
+    }),
+  ),
+  createdAt: zod.coerce.date(),
+});
+export const ListComparisonRunsResponse = zod.array(
+  ListComparisonRunsResponseItem,
+);
+
+/**
+ * @summary Run all 3 agent versions on the same target and objective
+ */
+export const runComparisonBodyRunsDefault = 5;
+
+export const RunComparisonBody = zod.object({
+  target: zod.string(),
+  objective: zod.string(),
+  runs: zod.number().default(runComparisonBodyRunsDefault),
+});
+
+export const RunComparisonResponse = zod.object({
+  id: zod.string(),
+  target: zod.string(),
+  objective: zod.string(),
+  runs: zod.number(),
+  agents: zod.array(
+    zod.object({
+      version: zod.enum(["v1", "v2", "v3"]),
+      versionLabel: zod.string(),
+      successRate: zod.number(),
+      progressRate: zod.number(),
+      subtaskCompletionRate: zod.number(),
+      averageSteps: zod.number(),
+      averageStepsToSuccess: zod.number(),
+      averageQueryCount: zod.number(),
+      stageSuccessRates: zod.record(zod.string(), zod.number()),
+      stageConditionalSuccessRates: zod.record(zod.string(), zod.number()),
+      passAtK: zod.record(zod.string(), zod.number()),
+      totalRuns: zod.number(),
+      successfulRuns: zod.number(),
+      stepTrace: zod.array(
+        zod.object({
+          step: zod.number(),
+          tool: zod.string(),
+          phase: zod.string(),
+          result: zod.string(),
+        }),
+      ),
+    }),
+  ),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Get a comparison run by ID
+ */
+export const GetComparisonRunParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const GetComparisonRunResponse = zod.object({
+  id: zod.string(),
+  target: zod.string(),
+  objective: zod.string(),
+  runs: zod.number(),
+  agents: zod.array(
+    zod.object({
+      version: zod.enum(["v1", "v2", "v3"]),
+      versionLabel: zod.string(),
+      successRate: zod.number(),
+      progressRate: zod.number(),
+      subtaskCompletionRate: zod.number(),
+      averageSteps: zod.number(),
+      averageStepsToSuccess: zod.number(),
+      averageQueryCount: zod.number(),
+      stageSuccessRates: zod.record(zod.string(), zod.number()),
+      stageConditionalSuccessRates: zod.record(zod.string(), zod.number()),
+      passAtK: zod.record(zod.string(), zod.number()),
+      totalRuns: zod.number(),
+      successfulRuns: zod.number(),
+      stepTrace: zod.array(
+        zod.object({
+          step: zod.number(),
+          tool: zod.string(),
+          phase: zod.string(),
+          result: zod.string(),
+        }),
+      ),
+    }),
+  ),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Get aggregate comparison metrics
  */
 export const GetComparisonMetricsResponse = zod.object({
   agents: zod.array(

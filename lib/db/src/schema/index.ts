@@ -18,3 +18,4 @@
 //   export type Post = typeof postsTable.$inferSelect;
 
 export * from "./agent-sessions";
+export * from "./comparison-runs";

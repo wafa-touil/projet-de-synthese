@@ -20,7 +20,6 @@ paths:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -79,11 +78,62 @@ paths:
                 $ref: "#/components/schemas/AgentSession"
         "404":
           description: Session not found
+  /comparisons/runs:
+    get:
+      operationId: listComparisonRuns
+      tags: [comparisons]
+      summary: List all comparison runs
+      responses:
+        "200":
+          description: List of comparison runs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ComparisonRun"
+    post:
+      operationId: runComparison
+      tags: [comparisons]
+      summary: Run all 3 agent versions on the same target and objective
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RunComparisonRequest"
+      responses:
+        "200":
+          description: Comparison result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComparisonRun"
+  /comparisons/runs/{id}:
+    get:
+      operationId: getComparisonRun
+      tags: [comparisons]
+      summary: Get a comparison run by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Comparison run
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComparisonRun"
+        "404":
+          description: Not found
   /comparisons/metrics:
     get:
       operationId: getComparisonMetrics
       tags: [comparisons]
-      summary: Get comparison metrics for all agent versions
+      summary: Get aggregate comparison metrics
       responses:
         "200":
           description: Comparison metrics
@@ -133,7 +183,6 @@ components:
           type: integer
         phaseReached:
           type: string
-          enum: [reconnaissance, scanning, exploitation, post-exploitation, exfiltration]
           nullable: true
         createdAt:
           type: string
@@ -175,6 +224,114 @@ components:
         - version
         - target
         - objective
+    RunComparisonRequest:
+      type: object
+      properties:
+        target:
+          type: string
+        objective:
+          type: string
+        runs:
+          type: integer
+          default: 5
+      required:
+        - target
+        - objective
+    StepTrace:
+      type: object
+      properties:
+        step:
+          type: integer
+        tool:
+          type: string
+        phase:
+          type: string
+        result:
+          type: string
+      required:
+        - step
+        - tool
+        - phase
+        - result
+    AgentRunResult:
+      type: object
+      properties:
+        version:
+          $ref: "#/components/schemas/AgentVersion"
+        versionLabel:
+          type: string
+        successRate:
+          type: number
+        progressRate:
+          type: number
+        subtaskCompletionRate:
+          type: number
+        averageSteps:
+          type: number
+        averageStepsToSuccess:
+          type: number
+        averageQueryCount:
+          type: number
+        stageSuccessRates:
+          type: object
+          additionalProperties:
+            type: number
+        stageConditionalSuccessRates:
+          type: object
+          additionalProperties:
+            type: number
+        passAtK:
+          type: object
+          additionalProperties:
+            type: number
+        totalRuns:
+          type: integer
+        successfulRuns:
+          type: integer
+        stepTrace:
+          type: array
+          items:
+            $ref: "#/components/schemas/StepTrace"
+      required:
+        - version
+        - versionLabel
+        - successRate
+        - progressRate
+        - subtaskCompletionRate
+        - averageSteps
+        - averageStepsToSuccess
+        - averageQueryCount
+        - stageSuccessRates
+        - stageConditionalSuccessRates
+        - passAtK
+        - totalRuns
+        - successfulRuns
+        - stepTrace
+    ComparisonRun:
+      type: object
+      properties:
+        id:
+          type: string
+        target:
+          type: string
+        objective:
+          type: string
+        runs:
+          type: integer
+        agents:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentRunResult"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - target
+        - objective
+        - runs
+        - agents
+        - createdAt
     AgentMetrics:
       type: object
       properties:
