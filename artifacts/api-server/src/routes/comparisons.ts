@@ -2,7 +2,8 @@ import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
 import { agentSessionsTable, comparisonRunsTable } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
-import { simulateAgent, type AgentVersionKey } from "../agent/simulator.js";
+import { runComparisonWithEngine } from "../agent/engine.js";
+import { type AgentVersionKey } from "../agent/simulator.js";
 
 const router: IRouter = Router();
 
@@ -44,10 +45,7 @@ router.post("/comparisons/runs", async (req, res) => {
   }
 
   const nRuns = Math.min(Math.max(Number(runs) || 5, 1), 20);
-  const baseSeed = Date.now() % 999983;
-
-  const versions: AgentVersionKey[] = ["v1", "v2", "v3"];
-  const agents = versions.map((v) => simulateAgent(v, nRuns, baseSeed));
+  const agents = await runComparisonWithEngine({ target, objective, runs: nRuns });
 
   const [saved] = await db
     .insert(comparisonRunsTable)

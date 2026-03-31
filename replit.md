@@ -94,3 +94,32 @@ Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHea
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
+
+## CyberRange Local LLM Notes
+
+The CyberRange prototype is now wired to prefer a local Ollama runtime instead of the previous hard-coded GPT/OpenAI labels in the UI.
+
+- Default local model: `qwen2.5:3b`
+- Default Ollama URL: `http://127.0.0.1:11434`
+- Optional env vars for the API server:
+  - `OLLAMA_BASE_URL`
+  - `OLLAMA_MODEL`
+
+Typical local setup:
+
+```bash
+ollama pull qwen2.5:3b
+ollama serve
+```
+
+Then start the API with:
+
+```bash
+OLLAMA_MODEL=qwen2.5:3b
+OLLAMA_BASE_URL=http://127.0.0.1:11434
+```
+
+Current safety boundary:
+
+- The backend uses the local LLM for authorized cyber-range assessment planning only.
+- If Ollama is unavailable, the comparison route falls back to the existing simulator so the UI remains usable.

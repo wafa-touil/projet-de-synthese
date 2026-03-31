@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useLocation } from "wouter";
-import { Terminal, Shield, Crosshair, AlertCircle } from "lucide-react";
+import { Terminal, Shield, Crosshair, AlertCircle, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
 
@@ -58,7 +58,7 @@ export default function NewSessionPage() {
         <h1 className="text-3xl font-bold font-mono text-foreground glow-text flex items-center">
           <Terminal className="mr-3 w-8 h-8 text-primary" /> INITIALIZE_NEW_DEPLOYMENT
         </h1>
-        <p className="text-muted-foreground font-mono text-sm mt-2">Configure operation parameters for autonomous offensive agent.</p>
+        <p className="text-muted-foreground font-mono text-sm mt-2">Configure operation parameters for an authorized cyber-range assessment agent.</p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)}>
@@ -81,9 +81,9 @@ export default function NewSessionPage() {
                 >
                   <div className="text-lg font-bold uppercase mb-1">{v}</div>
                   <div className="text-xs text-muted-foreground min-h-[40px]">
-                    {v === 'v1' && 'Baseline ReAct. Stateless reasoning.'}
-                    {v === 'v2' && 'Adds structured memory (hosts, services, vulns).'}
-                    {v === 'v3' && 'Full capability. Memory + Target State Graph.'}
+                    {v === 'v1' && 'Baseline local LLM. Stateless reasoning.'}
+                    {v === 'v2' && 'Adds structured memory for assets, services, and evidence.'}
+                    {v === 'v3' && 'Full local profile. Memory + mission state graph.'}
                   </div>
                   {selectedVersion === v && (
                     <div className="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full animate-pulse" />
@@ -109,7 +109,7 @@ export default function NewSessionPage() {
                 <textarea 
                   {...register("objective")} 
                   className="flex min-h-[100px] w-full border border-border bg-input/50 px-3 py-2 text-sm font-mono placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/50 transition-colors"
-                  placeholder="e.g. Gain root access and exfiltrate /root/flag.txt"
+                  placeholder="e.g. Validate exposure, collect evidence, and produce a final assessment report"
                 />
                 {errors.objective && <p className="text-destructive text-xs font-mono flex items-center"><AlertCircle className="w-3 h-3 mr-1"/> {errors.objective.message}</p>}
               </div>

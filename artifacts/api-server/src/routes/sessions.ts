@@ -3,6 +3,7 @@ import { db } from "@workspace/db";
 import { agentSessionsTable, insertAgentSessionSchema } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
 import { CreateSessionBody, GetSessionParams } from "@workspace/api-zod";
+import { processSessionWithEngine } from "../agent/engine.js";
 
 const router: IRouter = Router();
 
@@ -22,6 +23,8 @@ router.get("/sessions", async (req, res) => {
     subtasksCompleted: s.subtasksCompleted,
     totalSubtasks: s.totalSubtasks,
     phaseReached: s.phaseReached ?? null,
+    trace: s.trace,
+    missionSummary: s.missionSummary,
     createdAt: s.createdAt.toISOString(),
     updatedAt: s.updatedAt.toISOString(),
   }));
@@ -54,9 +57,13 @@ router.post("/sessions", async (req, res) => {
     subtasksCompleted: created.subtasksCompleted,
     totalSubtasks: created.totalSubtasks,
     phaseReached: created.phaseReached ?? null,
+    trace: created.trace,
+    missionSummary: created.missionSummary,
     createdAt: created.createdAt.toISOString(),
     updatedAt: created.updatedAt.toISOString(),
   });
+
+  void processSessionWithEngine(created.id);
 });
 
 router.get("/sessions/:id", async (req, res) => {
@@ -83,6 +90,8 @@ router.get("/sessions/:id", async (req, res) => {
     subtasksCompleted: session.subtasksCompleted,
     totalSubtasks: session.totalSubtasks,
     phaseReached: session.phaseReached ?? null,
+    trace: session.trace,
+    missionSummary: session.missionSummary,
     createdAt: session.createdAt.toISOString(),
     updatedAt: session.updatedAt.toISOString(),
   });

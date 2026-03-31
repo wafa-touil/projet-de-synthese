@@ -184,6 +184,12 @@ components:
         phaseReached:
           type: string
           nullable: true
+        trace:
+          type: array
+          items:
+            $ref: "#/components/schemas/StepTrace"
+        missionSummary:
+          type: string
         createdAt:
           type: string
           format: date-time
@@ -203,6 +209,8 @@ components:
         - totalMilestones
         - subtasksCompleted
         - totalSubtasks
+        - trace
+        - missionSummary
         - createdAt
         - updatedAt
     CreateSessionRequest:

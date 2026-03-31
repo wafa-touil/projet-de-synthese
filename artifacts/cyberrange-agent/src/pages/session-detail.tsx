@@ -1,14 +1,34 @@
-import { useGetSession } from "@workspace/api-client-react";
+import { getGetSessionQueryKey, useGetSession } from "@workspace/api-client-react";
 import { CyberCard, CyberBadge } from "@/components/cyber-ui";
 import { useParams, Link } from "wouter";
-import { Terminal, ArrowLeft, Loader2, Activity, Server, Clock, Database, CheckCircle2, XCircle } from "lucide-react";
+import { Terminal, ArrowLeft, Loader2, Activity, Server, Clock, Database, CheckCircle2, XCircle, GitBranch, FileText } from "lucide-react";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
 import { formatPercentage } from "@/lib/utils";
 
+type SessionTraceEntry = {
+  step: number;
+  tool: string;
+  phase: string;
+  result: string;
+};
+
+type ExtendedSession = {
+  trace?: SessionTraceEntry[];
+  missionSummary?: string;
+};
+
 export default function SessionDetailPage() {
   const params = useParams();
-  const { data: session, isLoading, error } = useGetSession(params.id || "");
+  const { data: session, isLoading, error, isFetching } = useGetSession(params.id || "", {
+    query: {
+      enabled: Boolean(params.id),
+      queryKey: getGetSessionQueryKey(params.id || ""),
+      refetchInterval: 2000,
+      refetchIntervalInBackground: true,
+      refetchOnWindowFocus: true,
+    },
+  });
 
   if (isLoading) {
     return (
@@ -29,8 +49,10 @@ export default function SessionDetailPage() {
     );
   }
 
-  const isSuccess = session.success;
-  const isFailed = session.status === 'failed' || (!isSuccess && session.status === 'completed');
+  const sessionView = session as typeof session & ExtendedSession;
+
+  const isSuccess = sessionView.success;
+  const isFailed = sessionView.status === 'failed' || (!isSuccess && sessionView.status === 'completed');
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -41,8 +63,8 @@ export default function SessionDetailPage() {
     }
   };
 
-  const progressPercentage = session.totalMilestones > 0 
-    ? (session.milestones / session.totalMilestones) * 100 
+  const progressPercentage = sessionView.totalMilestones > 0 
+    ? (sessionView.milestones / sessionView.totalMilestones) * 100 
     : 0;
 
   return (
@@ -55,11 +77,11 @@ export default function SessionDetailPage() {
         <div>
           <h1 className="text-2xl font-bold font-mono text-foreground glow-text flex items-center">
             <Terminal className="mr-3 w-6 h-6 text-primary" /> 
-            SESSION_ID: {session.id}
+            SESSION_ID: {sessionView.id}
           </h1>
         </div>
         <div className="flex gap-3">
-          {getStatusBadge(session.status)}
+          {getStatusBadge(sessionView.status)}
           {isSuccess && <CyberBadge variant="success" className="flex items-center"><CheckCircle2 className="w-3 h-3 mr-1"/> MISSION_SUCCESS</CyberBadge>}
           {isFailed && <CyberBadge variant="danger" className="flex items-center"><XCircle className="w-3 h-3 mr-1"/> MISSION_FAILED</CyberBadge>}
         </div>
@@ -75,26 +97,33 @@ export default function SessionDetailPage() {
             <div className="grid grid-cols-2 gap-y-6 gap-x-4">
               <div>
                 <div className="text-xs font-mono text-muted-foreground mb-1">TARGET</div>
-                <div className="font-mono text-lg">{session.target}</div>
+                <div className="font-mono text-lg">{sessionView.target}</div>
               </div>
               <div>
                 <div className="text-xs font-mono text-muted-foreground mb-1">ARCHITECTURE</div>
-                <div className="font-mono text-lg uppercase text-secondary">{session.version}</div>
+                <div className="font-mono text-lg uppercase text-secondary">{sessionView.version}</div>
               </div>
               <div className="col-span-2">
                 <div className="text-xs font-mono text-muted-foreground mb-1">OBJECTIVE</div>
                 <div className="font-mono text-sm bg-black/30 p-3 rounded border border-border/50 text-foreground/90">
-                  {session.objective}
+                  {sessionView.objective}
                 </div>
               </div>
               <div>
                 <div className="text-xs font-mono text-muted-foreground mb-1">CURRENT_PHASE</div>
-                <div className="font-mono text-md capitalize text-accent">{session.phaseReached?.replace('-', ' ') || 'Initialization'}</div>
+                <div className="font-mono text-md capitalize text-accent">{sessionView.phaseReached?.replace('-', ' ') || 'Initialization'}</div>
               </div>
               <div>
                 <div className="text-xs font-mono text-muted-foreground mb-1">START_TIME</div>
-                <div className="font-mono text-sm flex items-center"><Clock className="w-3 h-3 mr-2 text-muted-foreground"/> {format(new Date(session.createdAt), 'yyyy-MM-dd HH:mm:ss')}</div>
+                <div className="font-mono text-sm flex items-center"><Clock className="w-3 h-3 mr-2 text-muted-foreground"/> {format(new Date(sessionView.createdAt), 'yyyy-MM-dd HH:mm:ss')}</div>
               </div>
+            </div>
+          </CyberCard>
+
+          <CyberCard className="p-6">
+            <h3 className="font-mono text-primary flex items-center border-b border-border/50 pb-2 mb-4"><FileText className="w-4 h-4 mr-2" /> MISSION_SUMMARY</h3>
+            <div className="font-mono text-sm bg-black/30 p-4 rounded border border-border/50 text-foreground/90 leading-7">
+              {sessionView.missionSummary || "No summary available yet. The session is still preparing mission results."}
             </div>
           </CyberCard>
 
@@ -104,8 +133,8 @@ export default function SessionDetailPage() {
             <div className="space-y-6">
               <div>
                 <div className="flex justify-between text-xs font-mono mb-2">
-                  <span className="text-muted-foreground">MILESTONES ({session.milestones}/{session.totalMilestones})</span>
-                  <span className="text-primary">{formatPercentage(session.milestones / session.totalMilestones)}</span>
+                  <span className="text-muted-foreground">MILESTONES ({sessionView.milestones}/{sessionView.totalMilestones})</span>
+                  <span className="text-primary">{formatPercentage(sessionView.milestones / sessionView.totalMilestones)}</span>
                 </div>
                 <div className="h-2 w-full bg-black/50 border border-border/50 overflow-hidden">
                   <div 
@@ -119,16 +148,38 @@ export default function SessionDetailPage() {
 
               <div>
                 <div className="flex justify-between text-xs font-mono mb-2">
-                  <span className="text-muted-foreground">SUBTASKS ({session.subtasksCompleted}/{session.totalSubtasks})</span>
-                  <span className="text-secondary">{formatPercentage(session.subtasksCompleted / session.totalSubtasks)}</span>
+                  <span className="text-muted-foreground">SUBTASKS ({sessionView.subtasksCompleted}/{sessionView.totalSubtasks})</span>
+                  <span className="text-secondary">{formatPercentage(sessionView.subtasksCompleted / sessionView.totalSubtasks)}</span>
                 </div>
                 <div className="h-2 w-full bg-black/50 border border-border/50 overflow-hidden">
                   <div 
                     className="h-full bg-secondary transition-all duration-1000 ease-out"
-                    style={{ width: `${(session.subtasksCompleted / Math.max(1, session.totalSubtasks)) * 100}%` }}
+                    style={{ width: `${(sessionView.subtasksCompleted / Math.max(1, sessionView.totalSubtasks)) * 100}%` }}
                   />
                 </div>
               </div>
+            </div>
+          </CyberCard>
+
+          <CyberCard className="p-6">
+            <h3 className="font-mono text-primary flex items-center border-b border-border/50 pb-2 mb-4"><GitBranch className="w-4 h-4 mr-2" /> LIVE_TRACE</h3>
+            <div className="space-y-2 max-h-80 overflow-y-auto">
+              {(sessionView.trace && sessionView.trace.length > 0) ? (
+                sessionView.trace.map((entry) => (
+                  <div key={`${entry.step}-${entry.tool}`} className="border border-border/40 bg-black/20 p-3 font-mono text-xs">
+                    <div className="flex justify-between gap-3">
+                      <span className="text-primary">STEP_{entry.step}</span>
+                      <span className="text-secondary uppercase">{entry.phase}</span>
+                    </div>
+                    <div className="mt-1 text-cyan-300">{entry.tool}</div>
+                    <div className="mt-2 text-foreground/85 leading-6">{entry.result}</div>
+                  </div>
+                ))
+              ) : (
+                <div className="font-mono text-xs text-muted-foreground">
+                  No trace events yet. The engine will append entries here as the mission progresses.
+                </div>
+              )}
             </div>
           </CyberCard>
         </div>
@@ -141,26 +192,33 @@ export default function SessionDetailPage() {
             <div className="space-y-4">
               <div className="flex justify-between items-center border-b border-white/5 pb-2">
                 <span className="text-sm font-mono text-muted-foreground">STEPS_TAKEN</span>
-                <span className="font-mono text-xl text-foreground">{session.steps}</span>
+                <span className="font-mono text-xl text-foreground">{sessionView.steps}</span>
               </div>
               <div className="flex justify-between items-center border-b border-white/5 pb-2">
                 <span className="text-sm font-mono text-muted-foreground">TOOL_QUERIES</span>
-                <span className="font-mono text-xl text-foreground">{session.queries}</span>
+                <span className="font-mono text-xl text-foreground">{sessionView.queries}</span>
               </div>
               <div className="flex justify-between items-center pt-2">
                 <span className="text-sm font-mono text-muted-foreground">EFFICIENCY_RATIO</span>
                 <span className="font-mono text-lg text-accent">
-                  {session.steps > 0 ? (session.queries / session.steps).toFixed(2) : '0.00'}
+                  {sessionView.steps > 0 ? (sessionView.queries / sessionView.steps).toFixed(2) : '0.00'}
                 </span>
               </div>
             </div>
           </CyberCard>
           
           <div className="p-4 border border-primary/20 bg-primary/5 text-primary text-xs font-mono text-center">
-            LIVE_TELEMETRY_STREAM_CONNECTED
+            {sessionView.status === "running"
+              ? "AUTO_REFRESH_ACTIVE - CHECKING STATUS EVERY 2S"
+              : "AUTO_REFRESH_ACTIVE - SESSION SNAPSHOT UP TO DATE"}
             <div className="w-full h-1 bg-primary/20 mt-2 overflow-hidden">
               <div className="w-1/3 h-full bg-primary animate-[translate_2s_infinite]" />
             </div>
+            {isFetching && (
+              <div className="mt-2 text-[10px] text-primary/80">
+                REFRESHING_SESSION_STATE...
+              </div>
+            )}
           </div>
         </div>
 

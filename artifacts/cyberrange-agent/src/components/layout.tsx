@@ -3,12 +3,12 @@ import { Activity, LayoutDashboard, PlusSquare, Terminal, ShieldAlert, Cpu, Brai
 import { cn } from "@/lib/utils";
 
 const LLM_INFO = {
-  model: "GPT-5.2",
-  provider: "OpenAI",
-  access: "Replit AI Integrations",
-  contextWindow: "128K tokens",
+  model: "qwen2.5:3b",
+  provider: "Ollama",
+  access: "Local Runtime",
+  contextWindow: "Local context",
   temperature: "0.2",
-  framework: "Tool-calling (function use)",
+  framework: "Structured JSON planning",
 };
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -76,14 +76,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <div className="space-y-1.5">
             <LLMRow icon={<Cpu className="w-3 h-3 text-cyan-400" />} label="Model" value={LLM_INFO.model} highlight />
             <LLMRow label="Provider" value={LLM_INFO.provider} />
-            <LLMRow label="Access" value="Replit AI" />
+            <LLMRow label="Access" value={LLM_INFO.access} />
             <LLMRow label="Context" value={LLM_INFO.contextWindow} />
             <LLMRow label="Temp." value={LLM_INFO.temperature} />
-            <LLMRow icon={<Zap className="w-3 h-3 text-yellow-400" />} label="Mode" value="Tool-calling" />
+            <LLMRow icon={<Zap className="w-3 h-3 text-yellow-400" />} label="Mode" value="JSON planning" />
           </div>
           <div className="mt-2 pt-2 border-t border-primary/10">
             <div className="font-mono text-[9px] text-muted-foreground/60 leading-relaxed">
-              Each agent version uses the same LLM. Architecture differences (memory, state model) determine performance gaps.
+              Each agent version uses the same local LLM. Memory and mission-state scaffolding create the behavior differences.
             </div>
           </div>
         </div>
